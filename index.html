@@ -457,8 +457,8 @@ const RECORDS = [
     ],
     "type": "synthetic",
     "title": [
-      "Can a missing line establish a skip?",
-      "缺少一行日志，能说明用例跳过了吗？"
+      "What did discovery find, and what ran?",
+      "收集和执行，分别能确认什么？"
     ],
     "target": "tests/test_cart.py::test_coupon",
     "eyebrow": [
@@ -466,8 +466,8 @@ const RECORDS = [
       "练习 · 运行 84 · 提交 9da3e2b"
     ],
     "prompt": [
-      "The archive below is all that remains of run 84. Decide what can be reported about the target without guessing.",
-      "这些材料是第 84 次运行留下的全部记录。只报告能被支持的结论。"
+      "Use the records from run 84 to report both the collection status and what can be verified about execution.",
+      "只看第 84 次运行的记录。请分别说明是否收集到了目标用例，以及能否确认它的执行结果。"
     ],
     "records": [
       [
@@ -517,20 +517,20 @@ const RECORDS = [
     ],
     "opts": [
       [
-        "Execution and result are unknown.",
-        "执行情况和结果都不能确认。"
+        "The test was collected. Its execution and result are unknown.",
+        "已收集到用例，是否执行及结果均未知。"
       ],
       [
-        "The test was skipped.",
-        "这条测试已跳过。"
+        "The test was collected and then skipped.",
+        "已收集到用例，随后被跳过。"
       ],
       [
-        "The test passed in run 84.",
-        "该测试在第 84 次运行通过。"
+        "The test was collected and passed in run 84.",
+        "第 84 次运行收集到了用例，且用例已通过。"
       ],
       [
-        "The test was never selected.",
-        "该测试未被选中。"
+        "The test was missing from the collection list.",
+        "收集阶段的列表里没有这个用例。"
       ]
     ],
     "correct": 0,
