@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+Case excerpts adapted from tscircuit/cli at 6ea7567 and 5f89abc.
+https://github.com/tscircuit/cli/blob/5f89abc9121af9a3deeace83918b86d60050dd42/LICENSE
+
+MIT License
+
+Copyright (c) 2024 tscircuit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta name="description" content="Learn to tell a green build from a passing test. Five evidence puzzles and a seven-file repair workshop in English and Chinese.">
+<meta name="theme-color" content="#f7f7f2">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did it run? · Evidence lab</title>
+<style>
+:root{--bg:#f7f7f2;--ink:#182536;--line:#cfd6d7;--lite:#536574;--blue:#2349b7;--hover:#edf1ff;--gold:#ffcb63;--good:#086d50;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,"Times New Roman","Songti SC",serif}
+*{box-sizing:border-box}
+[hidden],.paper{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.page{width:min(1200px,100%);padding:0 clamp(19px,4.6vw,64px);margin:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;padding:7px 11px;border-radius:7px;background:transparent;border:1px solid transparent;font-weight:600;min-height:40px;font-size:14px}
+button:disabled{cursor:default;opacity:.48}
+button:hover:not(:disabled){background:#dfe5e8}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,label:has(:focus-visible),a:focus-visible,summary:focus-visible{outline:3px solid #4774de;outline-offset:3px}
+h1:focus,[tabindex="-1"]:focus{outline:none}
+a{color:var(--blue);text-underline-offset:.2em}svg{display:block}
+.line,.brand,.addresses,.refresh,.eyebrow,.entity,.tag,nav,.actions,.resultStart{display:flex;align-items:center}
+.line{justify-content:space-between;gap:12px}
+.mast{background:#fff;border-bottom:1px solid var(--line)}
+.mast .line{min-height:78px}
+.brand{font-family:var(--serif);letter-spacing:-1.6px;font-size:32px;font-weight:700;line-height:1;gap:10px;white-space:nowrap}
+.brand svg{width:41px;flex:none}
+#brandNote{letter-spacing:.08em;font:600 11px/1.4 var(--mono);text-transform:uppercase;margin-left:12px;padding-left:18px;color:var(--lite);border-left:1px solid var(--line)}
+.addresses{gap:3px}.refresh{gap:8px}.refresh svg{width:17px}.addresses #lang{font-weight:600;color:var(--blue)}
+nav{gap:5px;display:grid;grid-template-columns:repeat(6,1fr);padding-top:20px}
+nav button{min-width:0;border:0;border-bottom:3px solid var(--line);padding:10px 6px 12px;border-radius:5px 5px 0 0;color:#4b5b6c;text-align:left;display:flex;align-items:baseline;gap:7px;line-height:1.35}
+nav button b{font:600 12px var(--mono);flex:none}nav button span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+nav button.past{border-color:#549783;color:var(--good)}nav button.chosen{background:transparent;border-color:var(--blue);color:var(--blue)}
+.chapter:empty{display:none}.chapter{margin-top:14px;background:#fff1d5;padding:9px 13px;border-radius:6px;color:#6d410b;font-weight:550}
+.intro{margin:32px 0 19px}
+.eyebrow{color:var(--lite);font:13px/1.5 var(--mono);gap:11px;flex-wrap:wrap}
+.tag{font:600 11px/1.3 var(--mono);letter-spacing:.065em;text-transform:uppercase;padding:5px 9px;color:#74500f;background:#feebbd;border-radius:4px}
+.tag.real{color:#12594b;background:#e1ede7}
+h1,h2,h3,p,fieldset,legend,ol,ul{margin:0}p{overflow-wrap:anywhere}
+h1{font-family:var(--serif);font-weight:520;line-height:1.12;font-size:clamp(2.1rem,3.65vw,3.32rem);letter-spacing:-.042em;margin:13px 0 12px;text-wrap:balance}
+html:lang(zh-CN) h1{font-weight:670;letter-spacing:-.026em;line-height:1.3;font-size:clamp(1.75rem,3vw,2.65rem)}
+.intro p{font-size:16.5px;color:#445363;max-width:860px}
+.entity{gap:19px;padding:12px 18px;background:var(--ink);color:white;border-radius:10px;min-height:53px}
+.entity span{font:600 11px/1.4 var(--mono);color:var(--gold);letter-spacing:.12em;text-transform:uppercase;flex:none}
+code,pre,.digits{font-family:var(--mono)}
+.entity code{overflow-wrap:anywhere;font-size:14.5px;letter-spacing:-.022em;line-height:1.55}
+.columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(312px,1fr);gap:clamp(19px,3.4vw,44px);align-items:start;margin:28px 0}
+h2,legend{font-size:21px;padding:0;letter-spacing:-.018em;font-weight:690}
+h3{font-size:17px}
+#picked{font:600 12px/1.42 var(--mono);color:var(--blue)}
+.note,.footnote{font-size:14px;line-height:1.55;color:var(--lite)}
+.note{margin:3px 0 15px}
+#cards{display:grid;gap:11px}
+.record{display:block;border:1px solid var(--line);background:#fff;padding:14px 16px 15px;border-radius:11px;cursor:pointer;position:relative}
+.record:hover:has(input:not(:disabled)){border-color:#7693d1}
+.record:has(input:checked){background:#f0f4ff;border-color:#4168cd;box-shadow:inset 0 0 0 .5px #4168cd}
+.record.required{border-color:#308065;box-shadow:inset 0 0 0 1px #308065;background:#f2fbf7}
+.record:has(input:disabled){cursor:default}
+.recordhead{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:650}
+.letter{display:inline-grid;place-items:center;width:25px;height:25px;background:#edf0ef;color:var(--ink);border-radius:6px;font:700 13px var(--mono);flex:none}
+.recordhead .pick{margin-left:auto;font-weight:600;color:#5e6e77;font-size:13px;display:flex;align-items:center;gap:7px;flex:none}
+.record:has(input:checked) .letter{background:var(--blue);color:white}
+.record.required .letter{background:var(--good);color:white}
+.recordhead .pick:has(input:checked){color:var(--blue)}
+.record .excerpt{display:block;font-family:var(--mono);font-size:13.2px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:-.018em;margin:9px 0 4px;color:#172f4b}
+.record .desc{display:block;font-size:13.5px;color:var(--lite);line-height:1.48}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--blue);cursor:pointer;flex:none}
+.seal{position:sticky;top:18px;min-width:0}.choice{padding:23px;border-radius:15px;border:1px solid #d2d7d7;background:white;box-shadow:0 7px 18px -14px #1029423d}
+fieldset{padding:0;border:none;min-width:0}#verdicts{display:grid;gap:8px;margin-top:14px}
+.option{background:#fff;border-radius:9px;min-height:48px;border:1px solid #d9dede;padding:10px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;line-height:1.4;font-size:15px}
+.option:has(input:checked),.level:has(input:checked){background:#eef3ff;color:#193eaa;border-color:#6185db;font-weight:620}
+.option:hover:has(input:not(:disabled)),.level:hover:has(input:not(:disabled)){border-color:#7693d1}
+.option.correct{background:#ebf7ee;color:#096449;border-color:#38836d;font-weight:670}
+.option:has(input:disabled),.level:has(input:disabled){cursor:default}
+#confidence{margin:23px 0 19px}#confidence legend{font-weight:620;font-size:15px}
+#levels{display:flex;gap:7px;margin-top:9px}
+.level{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 3px;cursor:pointer;position:relative;border:1px solid var(--line);border-radius:9px;color:#4e6171;font-size:12.5px}
+.level input{position:absolute;opacity:0!important;pointer-events:none}
+.level strong{font:650 16px/1.58 var(--mono);letter-spacing:-.03em}
+button.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;color:white;background:var(--blue);min-height:47px;padding:10px 21px;border-radius:9px;font-size:15px}
+button.btn:hover:not(:disabled){background:#153990}
+#check{width:100%}.footnote{margin-top:8px}.footnote.error{color:#983f18}
+#source{color:#526070;font-size:13px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
+#response{margin-top:16px;padding-top:15px;border-top:1px solid var(--line);font-size:14px}
+.verdictFlag{font-weight:750;letter-spacing:.01em;color:#885115;line-height:1.4}
+.verdictFlag.good{color:var(--good)}#response p{margin:8px 0}#response .btn{width:100%;margin-top:7px}
+#response h3{margin-top:7px;font-family:var(--serif);font-size:22px;line-height:1.35}
+#repair>.columns{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.options{display:grid;gap:9px;margin-top:12px}
+.options button{text-align:left;background:white;padding:12px;border-color:var(--line);min-width:0}
+.options button[aria-pressed=true]{background:var(--hover);border-color:var(--blue);color:var(--blue)}
+.options button code{display:block;overflow-wrap:anywhere;font-weight:400;font-size:13px;margin-top:4px;white-space:normal}
+.board,.summaryBox{background:white;border:1px solid var(--line);border-radius:13px;padding:20px}
+.fileline{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e3e6e6;gap:8px;padding:12px 0}
+.fileline code{font-size:14px;overflow-wrap:anywhere}
+.state{color:#45576c;white-space:nowrap;font-size:13px;font-weight:650}.state.bad{color:#98431b}.state.ok{color:var(--good)}
+#repair .btn{margin-top:19px}.repairScore{font-weight:650;color:var(--blue)}
+.feedback{margin-top:17px;font-size:15px;line-height:1.55}
+.summaryGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:19px 0 24px}
+.summaryBox strong{display:block;font:550 37px/1.15 var(--serif);margin-bottom:6px}
+.summaryBox b{font-size:14px}.summaryBox:first-child{background:var(--ink);color:white}.summaryBox:first-child strong{color:var(--gold)}
+.reportItem{margin:10px 0;padding:15px 18px;background:white;border:1px solid var(--line);border-radius:9px}
+.reportItem .line{flex-wrap:wrap}.reportItem p{font-size:14.5px;color:#4a5a69;line-height:1.6}
+.actions{margin:17px 0 0;gap:9px;flex-wrap:wrap}.actions button:not(.btn){border-color:var(--line);background:white}
+details{line-height:1.59}summary{cursor:pointer;color:var(--blue);font-weight:590}
+footer.page{margin:29px auto 0;border-top:1px solid var(--line);padding-top:11px;padding-bottom:23px;font-size:13px;color:var(--lite);flex-wrap:wrap}
+#teach{color:var(--blue)}dialog{max-width:min(660px,calc(100vw - 28px));width:640px;border-radius:19px;padding:23px 25px 25px;border:1px solid #bcc3c6;color:var(--ink);box-shadow:0 8px 80px #1c263525}
+dialog::backdrop{background:#101c2e82}dialog h3{margin-top:20px}dialog p{margin-top:5px;color:#475665}
+dialog #dismiss{font-size:26px;line-height:1;width:40px}
+@media (max-width:900px){.page{padding:0 22px}.columns{gap:18px}.choice{padding:17px}.tag{font-size:10px}nav button{flex-direction:column;gap:5px}nav button span{font-size:12px;max-width:100%}#brandNote{display:none}.seal{position:static}.level{font-size:12px}.record{padding-inline:13px}}
+@media(max-width:750px){.mast .line{min-height:62px}.page{padding-inline:16px}.columns,#repair>.columns{grid-template-columns:minmax(0,1fr)}.columns{margin-top:22px}nav{gap:3px;padding-top:11px}nav button{padding:9px 5px;display:block;text-align:center}nav button span{display:none}nav button b{font-size:14px}.brand{font-size:25px;gap:6px}.brand svg{width:33px}.addresses{gap:0}.addresses button{padding:6px 8px}.intro{margin-top:24px}.intro p{font-size:15.5px}.entity{align-items:flex-start;flex-direction:column;padding:12px 14px;gap:4px}.entity code{font-size:13px}.reportItem{padding:15px}.summaryBox{padding:13px 10px}.summaryBox strong{font-size:29px}.summaryBox b{font-size:13px;line-height:1.25}.summaryGrid{gap:6px}.choice{padding:17px}#resetLabel{display:none}#guide{font-size:13px}.seal,.records{min-width:0}.fileline code{font-size:12.5px}button{min-height:43px}dialog{padding:16px}.eyebrow{font-size:12px;gap:7px}#levels{gap:5px}}
+@media(max-width:420px){.brand{font-size:22px}.brand svg{width:28px}.page{padding-inline:12px}.recordhead{font-size:14px}.recordhead .pick span{display:none}.addresses button{padding:5px 6px;font-size:13px}.summaryGrid{grid-template-columns:1fr}.summaryBox{display:flex;align-items:center;gap:12px;padding:14px}.summaryBox strong{margin-bottom:0;font-size:28px}.option{font-size:14px}#levels .level{font-size:11.8px}.intro h1{font-size:29px}}
+@media print{.screen,dialog{display:none!important}.paper{display:block!important}body{font:11pt/1.45 Georgia,serif;background:white;color:#111}.paper h1{font-size:23pt}.paper section{margin:12pt 0;break-inside:avoid}.paper h3{font-size:13pt}.paper p{margin:5pt 0}.paper hr{border:0;border-top:1px solid #ccc}}
+
+h1,#response{scroll-margin-top:18px}
+#question .choice:has(#submitted[hidden]){box-shadow:none}
+#question .seal:has(#submitted[hidden]){position:static}
+#question .footnote{min-height:22px}
+#repair>.columns>div{min-width:0}
+#report .reportItem p{margin-top:4px}
+#report .reportItem button{text-align:left;color:var(--blue);padding-left:0}
+summary{margin-top:6px}
+#modalText a{overflow-wrap:anywhere}
+#banner button{color:#64410b;text-decoration:underline;text-underline-offset:3px}
+@media(max-height:770px){.seal{position:static}}
+@media(max-width:490px){.board{padding:13px}.fileline{gap:4px}.state{font-size:12px}.fileline code{max-width:69%}}</style></head>
+<body>
+<noscript><style>.screen{display:none}</style><main class="page"><h1>Did it run?</h1><p>This interactive lesson needs JavaScript. For paper exercises, open the <a href="https://github.com/darkfulqy/did-it-run/tree/main/classroom">teaching materials</a>.</p><p lang="zh-CN">本课需要 JavaScript。你也可以使用<a href="https://github.com/darkfulqy/did-it-run/tree/main/classroom">纸面练习</a>。</p></main></noscript>
+<div class="screen">
+<header class="mast"><div class="page line">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 46 44" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path fill="#ffca52" d="m8 5 26 3 2 30-29-2z"/><path fill="white" d="M13 3h26v32H13z"/><path d="m19 14 4 4 9-9m-13 15h14m-14 5h9"/></svg>Did it run?<span id="brandNote"></span></div>
+ <div class="addresses"><button id="guide"></button><button id="lang" lang="zh-CN" aria-label="Switch language"></button><button class="refresh" id="restart"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg><span id="resetLabel"></span></button></div>
+</div></header>
+<main class="page">
+ <nav id="nav"></nav>
+ <div class="chapter" id="banner"></div>
+ <section id="question" aria-labelledby="questionTitle">
+  <div class="intro"><div class="eyebrow" id="caseMeta"></div><h1 tabindex="-1" id="questionTitle"></h1><p id="questionPrompt"></p></div>
+  <div class="entity"><span id="caseTargetLabel"></span><code id="caseTarget"></code></div>
+  <div class="columns">
+   <article class="records"><div class="line"><h2 id="fileHead"></h2><span id="picked" aria-live="polite"></span></div><p class="note" id="howCite"></p>
+    <div id="cards" role="group" aria-labelledby="fileHead" aria-describedby="howCite"></div>
+    <div id="source"></div>
+   </article>
+   <div class="seal"><section class="choice" id="choice">
+     <fieldset><legend id="questionHead"></legend><div id="verdicts"></div></fieldset>
+     <fieldset id="confidence"><legend id="sureQuestion"></legend><div id="levels"></div></fieldset>
+     <div id="submitted"><button id="check" class="btn"></button><p id="signal" class="footnote" aria-live="polite"></p></div>
+     <div id="response" hidden tabindex="-1" role="region" aria-live="polite"></div>
+   </section></div>
+  </div>
+ </section>
+ <section id="repair" hidden></section>
+ <section id="report" hidden></section>
+</main>
+<footer class="page line"><span id="privacy"></span><button id="teach"></button></footer>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="line"><h2 id="modalTitle"></h2><button id="dismiss" aria-label="Close">×</button></div><div id="modalText"></div><div class="actions" id="modalButtons"></div></dialog>
+<article id="print" class="paper"></article>
+<script>
+const EvidenceLab = (() => {
+ 'use strict';
+ const letter=i=>String.fromCharCode(65+i);
+ function score(c,attempt) {
+  const {verdict,confidence,citations}=attempt;
+  if(!Number.isInteger(verdict)||verdict<0||!c.opts[verdict]||![50,75,95].includes(confidence)||!Array.isArray(citations)||!citations.length)throw new RangeError('Incomplete choice');
+  const picked=new Set(citations);
+  if(picked.size!==citations.length||[...picked].some(k=>!Number.isInteger(k)||!c.records[k]))throw new RangeError('Invalid citation');
+  const missing=c.need.filter(n=>!picked.has(n));
+  const extras=citations.filter(n=>!c.need.includes(n));
+  const correct=c.correct===verdict;
+  const supported=correct&&missing.length===0;
+  return {correct,supported,precise:supported&&extras.length===0,missing,extras,highRisk:!supported&&confidence===95};
+ }
+ function summary(cases,attempts) {
+  const count=k=>attempts.filter((r,i)=>r&&score(cases[i],r)[k]).length;
+  const n=attempts.filter(Boolean).length;
+  const transfers=attempts.slice(2).filter((r,i)=>r&&score(cases[i+2],r).supported).length;
+  return {n,accurate:count('correct'),supported:count('supported'),precise:count('precise'),confidentMisses:count('highRisk'),transfers};
+ }
+ const fixture=[
+  ['tests/view.test.ts',true], ['tests/view.test.tsx',true],
+  ['tests/cli/item.test.tsx',true], ['tests/helpers.tsx',false],
+  ['tests/windows/key.test.ts',false], ['tests/view.test.ts.old',false],
+  ['examples/demo.test.tsx',false]
+ ];
+ function route(mode,path) {
+  if(!path.startsWith('tests/')||path.startsWith('tests/windows/'))return false;
+  if(mode==='original')return path.endsWith('.test.ts');
+  if(mode==='contains')return path.includes('.test.ts');
+  if(mode==='all')return path.endsWith('.ts')||path.endsWith('.tsx');
+  if(mode==='explicit')return path.endsWith('.test.ts')||path.endsWith('.test.tsx');
+  throw new Error('Invalid rule');
+ }
+ function simulate(mode){return fixture.map(([path,want])=>{const got=route(mode,path);return {path,want,got,ok:got===want}})}
+ return Object.freeze({letter,score,summary,simulate});
+})();
+</script>
+<script>
+const RECORDS = [
+  {
+    "id": "omitted",
+    "tag": [
+      "The green build",
+      "全绿的任务"
+    ],
+    "type": "public",
+    "title": [
+      "Five jobs passed. Did the new test run?",
+      "五组任务全绿，新测试跑了吗？"
+    ],
+    "target": "tests/shared/async-effect-status.test.tsx",
+    "eyebrow": [
+      "Workflow 51914893381 · head 6ea7567",
+      "工作流 51914893381 · 提交 6ea7567"
+    ],
+    "prompt": [
+      "Decide whether these five jobs selected the new file. Cite the records that settle the question.",
+      "判断这五组任务有没有选中这个文件，选出能支持判断的证据。"
+    ],
+    "records": [
+      [
+        [
+          "Job summary",
+          "任务摘要"
+        ],
+        "1  ✓    2  ✓    3  ✓    4  ✓    5  ✓",
+        [
+          "Every job reports success.",
+          "五个任务的状态都是成功。"
+        ]
+      ],
+      [
+        [
+          "Search across the logs",
+          "搜索所有日志"
+        ],
+        "\"async-effect-status.test.tsx\"   0 hits",
+        [
+          "An exact search found no matching file name.",
+          "搜索完整文件名，没有找到匹配项。"
+        ]
+      ],
+      [
+        [
+          "Rebuilt selection rule",
+          "重建的选择规则"
+        ],
+        "tests/**/*.test.ts\n6ea7567  ·  353 files  ·  5 of 5 lists",
+        [
+          "Every selector in this workflow ends in .test.ts. All five lists exclude the target.",
+          "这条工作流的所有选择规则都以 .test.ts 结尾。五份清单中都没有目标文件。"
+        ]
+      ],
+      [
+        [
+          "A later update",
+          "后续更新"
+        ],
+        "5f89abc  ·  job 3  ·  PASS\nasync-effect-status.test.ts",
+        [
+          "Same test body, different commit and suffix.",
+          "正文相同，但提交版本和后缀变了。"
+        ]
+      ]
+    ],
+    "opts": [
+      [
+        "The test passed.",
+        "测试已通过。"
+      ],
+      [
+        "The five jobs did not select it.",
+        "五组任务没有选中这个文件。"
+      ],
+      [
+        "It ran and failed.",
+        "运行了，但失败了。"
+      ],
+      [
+        "The records cannot tell us.",
+        "现有记录无法判断。"
+      ]
+    ],
+    "correct": 1,
+    "need": [
+      2
+    ],
+    "why": [
+      "The complete plan rules out this file for these five jobs. An empty log search alone would leave open whether the logs were incomplete. A later pass cannot be moved back to an earlier commit.",
+      "完整的计划排除了这份文件。单凭日志搜索不到，无法排除日志缺失的可能。后续提交通过，也不能证明旧提交的测试跑过。"
+    ],
+    "principle": [
+      "Check what the runner selected.",
+      "先确认测试范围。"
+    ],
+    "trap": [
+      "A green build proves every intended test ran.",
+      "构建成功就代表所有预期测试都跑过。"
+    ],
+    "sources": [
+      [
+        "https://github.com/tscircuit/cli/actions/runs/51914893381",
+        "GitHub Actions"
+      ],
+      [
+        "https://github.com/tscircuit/cli/blob/6ea7567c173c6000b02b4ab96761a00442b0e111/scripts/generate-test-plan.ts",
+        "Bun plan generator"
+      ]
+    ]
+  },
+  {
+    "id": "named",
+    "tag": [
+      "The rerun",
+      "复跑记录"
+    ],
+    "type": "public",
+    "title": [
+      "Which records prove the renamed test passed?",
+      "哪些记录能证明改名后的测试通过？"
+    ],
+    "target": "tests/shared/async-effect-status.test.ts",
+    "eyebrow": [
+      "Workflow 51918034781 · head 5f89abc",
+      "工作流 51918034781 · 提交 5f89abc"
+    ],
+    "prompt": [
+      "The test title is “reports a pending supplier lookup again after shorter effects finish”. A log fragment needs a job record that ties it to this run.",
+      "测试名称是 “reports a pending supplier lookup again after shorter effects finish”。需要用任务记录把日志片段和本次运行关联起来。"
+    ],
+    "records": [
+      [
+        [
+          "Job record",
+          "任务记录"
+        ],
+        "job 160518427361  ·  shard 3\n51918034781  →  5f89abc",
+        [
+          "The checkout was a temporary merge. Its file tree matched the PR head.",
+          "任务检出的是临时合并版本，文件树与 PR 提交一致。"
+        ]
+      ],
+      [
+        [
+          "File count",
+          "文件总数"
+        ],
+        "353  →  354 files",
+        [
+          "The new plan contains one more file.",
+          "新清单多出了一个文件。"
+        ]
+      ],
+      [
+        [
+          "Scheduled work",
+          "执行计划"
+        ],
+        "node3-testplan.txt\n…/async-effect-status.test.ts",
+        [
+          "The target was assigned to job 3.",
+          "该文件计划在第三组中运行。"
+        ]
+      ],
+      [
+        [
+          "Log fragment",
+          "日志摘录"
+        ],
+        "job 160518427361  ·  tests/shared/async-effect-status.test.ts\n(pass) reports a pending supplier lookup again after shorter effects finish",
+        [
+          "This fragment contains the file group and the full test title.",
+          "这段日志包含测试文件分组和完整用例名。"
+        ]
+      ]
+    ],
+    "opts": [
+      [
+        "It was only scheduled.",
+        "只能证明计划中有它。"
+      ],
+      [
+        "It was skipped.",
+        "它被跳过了。"
+      ],
+      [
+        "This run recorded a pass for the named test.",
+        "本次运行记录了该用例通过。"
+      ],
+      [
+        "No job included it.",
+        "任何任务中都没有它。"
+      ]
+    ],
+    "correct": 2,
+    "need": [
+      0,
+      3
+    ],
+    "why": [
+      "The job number joins the fragment to the correct run. The exact path and title then identify a pass. The extra file in the plan does not explain what happened after scheduling.",
+      "用任务编号把摘录和运行对应起来，再根据路径和名称确认具体测试通过。文件总数增加本身无法说明执行结果。"
+    ],
+    "principle": [
+      "Link the result to its run.",
+      "确认结果归属的版本。"
+    ],
+    "trap": [
+      "A scheduled test must have executed.",
+      "列入清单等于实际执行。"
+    ],
+    "sources": [
+      [
+        "https://github.com/tscircuit/cli/actions/runs/51918034781/job/160518427361",
+        "Job 3"
+      ],
+      [
+        "https://github.com/tscircuit/cli/pull/6113",
+        "PR #6113"
+      ]
+    ]
+  },
+  {
+    "id": "truncated",
+    "tag": [
+      "A partial archive",
+      "缺失的日志"
+    ],
+    "type": "synthetic",
+    "title": [
+      "Can a missing line establish a skip?",
+      "缺少一行日志，能说明用例跳过了吗？"
+    ],
+    "target": "tests/test_cart.py::test_coupon",
+    "eyebrow": [
+      "Practice · run 84 · commit 9da3e2b",
+      "练习 · 运行 84 · 提交 9da3e2b"
+    ],
+    "prompt": [
+      "The archive below is all that remains of run 84. Decide what can be reported about the target without guessing.",
+      "这些材料是第 84 次运行留下的全部记录。只报告能被支持的结论。"
+    ],
+    "records": [
+      [
+        [
+          "Previous run",
+          "上一次运行"
+        ],
+        "run 83  ·  38c4ffa\ntests/test_cart.py::test_coupon  PASS",
+        [
+          "The same test passed yesterday.",
+          "昨天同名测试通过。"
+        ]
+      ],
+      [
+        [
+          "Discovery step",
+          "发现阶段"
+        ],
+        "run 84  ·  pytest --collect-only -q\ntests/test_cart.py::test_coupon",
+        [
+          "This command lists the selected tests without executing them.",
+          "该命令只收集测试，不执行测试。"
+        ]
+      ],
+      [
+        [
+          "Execution archive",
+          "执行日志归档"
+        ],
+        "run 84  ·  pytest  ·  job succeeded\nlines 1–18 missing  ·  last 4 retained",
+        [
+          "Only a truncated summary remains. It has no result for this test.",
+          "只保留末尾摘要。没有该用例的执行记录。"
+        ]
+      ],
+      [
+        [
+          "Code review",
+          "代码评审"
+        ],
+        "“The change looks good.”",
+        [
+          "A reviewer approved the implementation.",
+          "评审者认可了实现。"
+        ]
+      ]
+    ],
+    "opts": [
+      [
+        "Execution and result are unknown.",
+        "执行情况和结果都不能确认。"
+      ],
+      [
+        "The test was skipped.",
+        "这条测试已跳过。"
+      ],
+      [
+        "The test passed in run 84.",
+        "该测试在第 84 次运行通过。"
+      ],
+      [
+        "The test was never selected.",
+        "该测试未被选中。"
+      ]
+    ],
+    "correct": 0,
+    "need": [
+      1,
+      2
+    ],
+    "why": [
+      "Collection puts the test on a list. The missing execution lines prevent a claim about its result. Unlike the first case, there is no complete plan that excludes the test.",
+      "收集结果表明用例在清单中，但执行信息缺失。和第一题不同，这里没有一份排除该测试的完整计划。"
+    ],
+    "principle": [
+      "Treat missing evidence as uncertainty.",
+      "缺少证据时保留未知。"
+    ],
+    "trap": [
+      "No matching line means a skip.",
+      "没找到记录就是被跳过。"
+    ],
+    "sources": [
+      [
+        "https://docs.pytest.org/en/stable/how-to/usage.html",
+        "pytest guide"
+      ]
+    ]
+  },
+  {
+    "id": "sibling",
+    "tag": [
+      "Two identical names",
+      "同名用例"
+    ],
+    "type": "synthetic",
+    "title": [
+      "Two tests share a name. Which one passed?",
+      "两个用例同名，目标用例通过了吗？"
+    ],
+    "target": "checkout/refunds.spec.ts  ›  restores balance",
+    "eyebrow": [
+      "Practice · run 212 · one attempt",
+      "练习 · 运行 212 · 仅一次执行"
+    ],
+    "prompt": [
+      "Use the exact file and test title to identify the outcome. This run has no retries.",
+      "请同时匹配完整路径和用例名。这次运行没有重试。"
+    ],
+    "records": [
+      [
+        [
+          "Job result",
+          "任务状态"
+        ],
+        "run 212  ·  success",
+        [
+          "A mixture of passes and skips may still be green.",
+          "有些用例跳过时，任务也可以是绿色。"
+        ]
+      ],
+      [
+        [
+          "Wallet module",
+          "钱包模块"
+        ],
+        "run 212  ·  wallet/refunds.spec.ts\nPASS   restores balance",
+        [
+          "One record matches the name.",
+          "有一条记录的名称与目标一致。"
+        ]
+      ],
+      [
+        [
+          "Checkout module",
+          "结账模块"
+        ],
+        "run 212  ·  checkout/refunds.spec.ts\nPASS   rejects an expired request\nSKIP   restores balance",
+        [
+          "Both results are from the same file group.",
+          "上面两行属于同一个文件分组。"
+        ]
+      ],
+      [
+        [
+          "Local note",
+          "本地笔记"
+        ],
+        "developer laptop  ·  no revision\nPASS   restores balance",
+        [
+          "A note with no file path or commit.",
+          "没有路径和提交信息的一条笔记。"
+        ]
+      ]
+    ],
+    "opts": [
+      [
+        "It passed on CI.",
+        "目标用例在 CI 通过。"
+      ],
+      [
+        "It failed on CI.",
+        "目标用例在 CI 失败。"
+      ],
+      [
+        "It was absent from this run.",
+        "本次缺少目标用例。"
+      ],
+      [
+        "The runner marked it skipped.",
+        "执行器明确标记它被跳过。"
+      ]
+    ],
+    "correct": 3,
+    "need": [
+      2
+    ],
+    "why": [
+      "The pass under wallet/ belongs to a different test. The pass under checkout/ has another title. Only the explicit skip matches both the requested file and title.",
+      "钱包模块的通过记录属于另一文件。结账模块的通过记录也属于另一用例。只有跳过记录同时符合目标路径和用例名称。"
+    ],
+    "principle": [
+      "Match the full test identity.",
+      "匹配路径和用例名。"
+    ],
+    "trap": [
+      "A matching title is unique across the repository.",
+      "同名用例必然是同一个测试。"
+    ],
+    "sources": []
+  },
+  {
+    "id": "trials",
+    "tag": [
+      "A green retry",
+      "重试后的绿灯"
+    ],
+    "type": "synthetic",
+    "title": [
+      "What belongs in the merge note?",
+      "合并说明应该怎么写？"
+    ],
+    "target": "tests/shipping.test.ts  ›  keeps the selected day",
+    "eyebrow": [
+      "Independent check · run 410 · 1dde832",
+      "独立判断 · 运行 410 · 1dde832"
+    ],
+    "prompt": [
+      "Two attempts used the same code. Account for both attempts without inventing a cause.",
+      "两次尝试使用同一版代码。你需要说明两次的结果，同时避免猜测原因。"
+    ],
+    "records": [
+      [
+        [
+          "Retry log",
+          "重试日志"
+        ],
+        "410.2  ·  1dde832  ·  tests/shipping.test.ts\nPASS   keeps the selected day",
+        [
+          "This is the later attempt.",
+          "这条记录来自后一次尝试。"
+        ]
+      ],
+      [
+        [
+          "Latest badge",
+          "最终状态"
+        ],
+        "run 410  ·  ✓ all checks passed",
+        [
+          "The summary reflects the final result.",
+          "汇总页显示最后的结果。"
+        ]
+      ],
+      [
+        [
+          "First log",
+          "首次日志"
+        ],
+        "410.1  ·  1dde832  ·  tests/shipping.test.ts\nFAIL   keeps the selected day",
+        [
+          "This is the first attempt on the target commit.",
+          "这条记录来自该提交的首次尝试。"
+        ]
+      ],
+      [
+        [
+          "Team chat",
+          "团队讨论"
+        ],
+        "“Maybe the runner was overloaded.”",
+        [
+          "There are no resource measurements.",
+          "没有资源使用情况的测量数据。"
+        ]
+      ]
+    ],
+    "opts": [
+      [
+        "It passed on every attempt.",
+        "每次尝试都通过。"
+      ],
+      [
+        "It failed first, then passed. The cause is unknown.",
+        "先失败，后通过，原因尚未确定。"
+      ],
+      [
+        "The runner was overloaded.",
+        "执行器负载过高。"
+      ],
+      [
+        "The change permanently fixed a flaky test.",
+        "这次改动彻底修好了不稳定的用例。"
+      ]
+    ],
+    "correct": 1,
+    "need": [
+      0,
+      2
+    ],
+    "why": [
+      "The same revision, path and title have two results in order. That supports a mixed history. A cause such as machine load would require other evidence.",
+      "同一版本、路径和用例名在两次尝试中出现了不同结果。两条日志支持先失败再通过，但不能证明具体原因。"
+    ],
+    "principle": [
+      "Keep attempts separate from causes.",
+      "区分重试记录和原因。"
+    ],
+    "trap": [
+      "The last green result describes every attempt.",
+      "最后一次通过能概括全部尝试。"
+    ],
+    "sources": [
+      [
+        "https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs",
+        "GitHub Actions logs"
+      ]
+    ]
+  }
+];
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const {letter,score,summary,simulate} = EvidenceLab;
+  const cases = RECORDS;
+  const length=cases.length;
+  const empty=()=>({verdict:null,citations:[],confidence:null});
+  let lang=globalThis.location?.hash==='#zh'?1:0, step=0, answers=Array(length).fill(null), drafts=cases.map(empty);
+  let mode='original', repaired=false, changes=0;
+  const t=(en,zh)=>lang===1?zh:en;
+  const local=pair=>pair[lang];
+  const ids=indices=>indices.map(letter).join(' + ');
+  const tag=(name,text,cls)=>{
+    const el=document.createElement(name);
+    if(text!==undefined)el.textContent=text;
+    if(cls)el.className=cls;
+    return el;
+  };
+  const btn=(label,handler,cls)=>{
+    const b=tag('button',label,cls);
+    b.type='button';
+    b.addEventListener('click',handler);
+    return b;
+  };
+  function link(url,label){
+    const a=tag('a',label);
+    a.href=url;
+    a.target='_blank';
+    a.rel='noreferrer noopener';
+    return a;
+  }
+  function jump(el){
+    el.focus({preventScroll:true});
+    el.scrollIntoView({block:'start'});
+  }
+  function go(n){
+    const frontier=answers.findIndex(a=>a===null);
+    if(n<0 || n>length+1 || (frontier!==-1 && n>frontier) || (n===length+1&&!repaired))return;
+    step=n;
+    draw();
+    jump(step<length ? $('questionTitle') : $(step===length?'repair':'report').querySelector('h1'));
+  }
+  function nav(){
+    const root=$('nav');
+    root.setAttribute('aria-label',t('Lesson steps','课程进度'));
+    const open=answers.findIndex(a=>a===null);
+    root.replaceChildren();
+    const names=cases.map(c=>local(c.tag)).concat(t('Fix the rule','修正规则'));
+    names.forEach((name,i)=>{
+      const done=i===length?repaired:!!answers[i];
+      const b=btn('',()=>go(i),step===i?'chosen':done?'past':'');
+      const n=String(i+1).padStart(2,'0');
+      b.append(tag('b',(done?'✓ ':'')+n),tag('span',name));
+      b.disabled=open!==-1 && i>open;
+      b.setAttribute('aria-label',n+' '+name+(done?t(', complete','，已完成'):''));
+      if(i===step)b.setAttribute('aria-current','step');
+      root.append(b);
+    });
+    $('banner').replaceChildren();
+    if(repaired && step!==length+1){
+      $('banner').append(t('You have completed the lab. ','你已完成练习。'),btn(t('Go to my report →','查看报告 →'),()=>go(length+1)));
+    }
+  }
+  function draw(){
+    document.documentElement.lang=t('en','zh-CN');
+    document.title=t('Did it run? · Evidence lab','Did it run? · 测试证据课');
+    $('lang').lang=t('zh-CN','en');
+    $('lang').textContent=t('中文','English');
+    $('lang').setAttribute('aria-label',t('切换至中文','Switch to English'));
+    $('restart').setAttribute('aria-label',t('Start over','重置进度'));
+    $('resetLabel').textContent=t('Restart','重来');
+    $('brandNote').textContent=t('Evidence lab','测试证据课');
+    $('guide').textContent=t('How to play','玩法');
+    $('teach').textContent=t('Teacher guide & sources','教师指南与来源');
+    $('privacy').textContent=t('Offline lesson · Reloading clears your answers.','离线课程 · 作答只留在当前页面，刷新后清除。');
+    $('dismiss').setAttribute('aria-label',t('Close','关闭'));
+    nav();
+    $('question').hidden=step>=length;
+    $('repair').hidden=step!==length;
+    $('report').hidden=step!==length+1;
+    if(step<length)renderCase();
+    else if(step===length)renderRepair();
+    else renderReport();
+    printSheet();
+  }
+  function input(type,name,value,checked,disabled,onChange){
+    const el=tag('input');
+    el.type=type;
+    el.name=name;
+    el.value=String(value);
+    el.checked=checked;
+    el.disabled=disabled;
+    el.addEventListener('change',()=>{onChange(el.checked);clearSignal();});
+    return el;
+  }
+  function clearSignal(){
+    $('signal').className='footnote';
+    $('signal').textContent=t('Only your first answer counts. No timer.','只记第一次提交的答案。不限时。');
+  }
+  function renderCase(){
+    const c=cases[step], saved=answers[step], locked=!!saved;
+    const draft=saved||drafts[step], verdict=saved?score(c,saved):null;
+    const real=c.type==='public';
+    $('caseMeta').replaceChildren(tag('span',real?t('Public case','真实案例'):t('Fictional case','虚构练习'),real?'tag real':'tag'),local(c.eyebrow));
+    $('questionTitle').textContent=local(c.title);
+    $('questionPrompt').textContent=local(c.prompt);
+    $('caseTargetLabel').textContent=t('Target','核对目标');
+    $('caseTarget').textContent=c.target;
+    $('fileHead').textContent=t('Case file','查看记录');
+    $('howCite').textContent=locked?t('Green edges mark the evidence needed. Checkmarks show your choices.','绿框标出所需证据，勾选项为你的选择。'):t('Select the smallest set of records that supports your answer.','勾选支持结论所需的最少记录，可以多选。');
+    const showCount=()=>{$('picked').textContent=t('Cited ','已引用 ')+(ids(draft.citations)||'—');};
+    showCount();
+    $('cards').replaceChildren();
+    c.records.forEach(([label,excerpt,description],i)=>{
+      const required=locked&&c.need.includes(i);
+      const el=tag('label',undefined,required?'record required':'record');
+      const line=tag('span',undefined,'recordhead');
+      const pick=tag('span',undefined,'pick');
+      const check=input('checkbox','evidence',i,draft.citations.includes(i),locked,isChecked=>{
+        draft.citations=isChecked?[...draft.citations,i].sort((a,b)=>a-b):draft.citations.filter(a=>a!==i);
+        showCount();
+      });
+      pick.append(tag('span',required?t('Key','关键'):t('Cite','引用')),check);
+      line.append(tag('span',letter(i),'letter'),tag('span',local(label)),pick);
+      el.append(line,tag('span',excerpt,'excerpt'),tag('span',local(description),'desc'));
+      $('cards').append(el);
+    });
+    $('source').replaceChildren(tag('span',real?t('Condensed from public records.','根据公开记录整理。'):t('Invented for practice.','本题数据为虚构。')));
+    if(locked)c.sources.forEach(([url,label])=>$('source').append(link(url,label)));
+    $('questionHead').textContent=t('Your conclusion','你的判断');
+    $('verdicts').replaceChildren();
+    c.opts.forEach((opt,i)=>{
+      const el=tag('label',undefined,locked&&i===c.correct?'option correct':'option');
+      const choice=input('radio','verdict',i,draft.verdict===i,locked,()=>{draft.verdict=i;});
+      el.append(choice,tag('span',local(opt)));
+      $('verdicts').append(el);
+    });
+    $('sureQuestion').textContent=t('How sure are you?','你有多大把握？');
+    $('levels').replaceChildren();
+    [[50,t('Unsure','不确定')],[75,t('Likely','比较确定')],[95,t('Very sure','很确定')]].forEach(([v,label])=>{
+      const el=tag('label',undefined,'level');
+      el.append(input('radio','confidence',v,draft.confidence===v,locked,()=>{draft.confidence=v;}),tag('strong',v+'%'),tag('span',label));
+      $('levels').append(el);
+    });
+    $('submitted').hidden=locked;
+    $('check').textContent=t('Check my evidence →','核对证据 →');
+    clearSignal();
+    $('response').replaceChildren();
+    $('response').hidden=!locked;
+    if(!locked)return;
+    const response=$('response');
+    response.setAttribute('aria-label',t('Evidence feedback','证据反馈'));
+    response.append(tag('div',status(verdict),'verdictFlag'+(verdict.supported?' good':'')),tag('h3',local(c.principle)));
+    if(!verdict.correct)response.append(tag('p',t('Supported conclusion — ','记录支持的结论是')+local(c.opts[c.correct])));
+    response.append(tag('p',t('Key records ','关键记录 ')+ids(c.need)+' · '+local(c.why)));
+    if(verdict.missing.length)response.append(tag('p',t('Missing — ','少了 ')+ids(verdict.missing)));
+    if(verdict.extras.length)response.append(tag('p',t('You can omit ','这项结论不需要 ')+ids(verdict.extras)+t('.','。')));
+    if(verdict.highRisk)response.append(tag('p',t('You chose 95%. What would you check before repeating this claim?','你选择了 95% 的把握。再次报告这个判断之前，你会先核实什么？')));
+    response.append(btn(step<length-1?t('Next case →','下一题 →'):t('Fix the selection rule →','动手修正规则 →'),()=>go(step+1),'btn'));
+  }
+  function status(s){
+    if(s.precise)return t('Supported · exact evidence','结论正确，证据恰好');
+    if(s.supported)return t('Supported · extra citations','结论成立，引用有多余');
+    return s.correct?t('Right answer · missing evidence','判断正确，证据不足'):t('Reconsider the conclusion','需要调整结论');
+  }
+  function submit(){
+    if(step>=length||answers[step])return;
+    const a=drafts[step];
+    if(!a.citations.length||a.verdict===null||a.confidence===null){
+      $('signal').className='footnote error';
+      $('signal').textContent=!a.citations.length?t('Select at least one record.','请先选择至少一条证据。'):a.verdict===null?t('Choose the conclusion you can defend.','请选择能被这些证据支持的判断。'):t('Choose a confidence level.','请选择你有多大把握。');
+      return;
+    }
+    answers[step]=Object.freeze({...a,citations:Object.freeze([...a.citations])});
+    draw();
+    jump($('response'));
+  }
+  function intro(label,title,lead){
+    const box=tag('div',undefined,'intro'),heading=tag('h1',title);
+    heading.tabIndex=-1;
+    box.append(tag('div',label,'eyebrow'),heading,tag('p',lead));
+    return box;
+  }
+  function renderRepair(){
+    const root=$('repair');
+    root.replaceChildren(intro(t('06 · Workshop · synthetic paths','06 · 动手环节 · 虚构路径'),t('Can you fix the rule without adding noise?','补上漏掉的文件，能避免误选吗？'),t('Select only .test.ts and .test.tsx files under tests/. Keep tests/windows/ out of this job. Try a suffix rule, then examine the files it changes.','只选择 tests/ 下以 .test.ts 或 .test.tsx 结尾的文件，排除 tests/windows/。切换规则，观察每个文件是否符合预期。')));
+    const columns=tag('div',undefined,'columns'),left=tag('div'),right=tag('div',undefined,'board');
+    const group=tag('div',undefined,'options');
+    left.append(tag('h2',t('Suffix rule','后缀规则')),tag('p',t('The directory filters stay fixed. These examples model selection only.','目录限制保持不变。这里仅模拟文件选择。'),'note'),group);
+    const rules=[
+      ['original',t('Keep the old rule','保留原规则'),'endsWith(".test.ts")',t('The old suffix misses both TSX tests. Which part of the file name could vary?','旧规则漏掉了两份 TSX 测试。文件名的哪一部分可以改变？')],
+      ['contains',t('Match anywhere','任意位置匹配'),'includes(".test.ts")',t('This also selects a backup ending in .old. Check where the match must end.','备份文件 .old 也被选中了。想想匹配应该在哪里结束。')],
+      ['all',t('Take every TypeScript file','接收所有 TypeScript 文件'),'endsWith(".ts") || endsWith(".tsx")',t('A helper file slipped in. Which word distinguishes a test?','辅助文件混进来了。哪个词区分测试和普通文件？')],
+      ['explicit',t('List the two allowed endings','指定两种后缀'),'endsWith(".test.ts") || endsWith(".test.tsx")',t('Both TSX tests are now selected. Helpers and backups stay out. The rule passes these seven paths. Confirm execution separately using a named result.','两份 TSX 测试都被选中，辅助文件和备份仍被排除。规则通过了这七个样例。要确认执行，还需要核对用例日志。')]
+    ];
+    const head=tag('h2',t('Seven sample paths','七条样例路径'));
+    const count=tag('div',undefined,'repairScore'),list=tag('div'),hint=tag('div',undefined,'feedback');
+    const feedback=tag('div');
+    feedback.setAttribute('aria-live','polite');
+    feedback.setAttribute('aria-atomic','true');
+    const next=btn(t('Review my evidence →','查看我的报告 →'),()=>go(length+1),'btn');
+    feedback.append(count,hint);
+    right.append(head,list,feedback,next);
+    columns.append(left,right);
+    root.append(columns);
+    function update(){
+      const results=simulate(mode),passed=results.filter(r=>r.ok).length;
+      if(passed===results.length)repaired=true;
+      Array.from(group.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(rules[i][0]===mode)));
+      count.textContent=passed+' / '+results.length+t(' match the intended selection',' 条符合预期');
+      list.replaceChildren();
+      for(const r of results){
+        const line=tag('div',undefined,'fileline');
+        const action=r.ok?r.got?t('✓ Included','✓ 已选中'):t('✓ Excluded','✓ 已排除'):r.got?t('✕ Extra','✕ 误选'):t('✕ Missing','✕ 漏选');
+        line.append(tag('code',r.path),tag('span',action,'state '+(r.ok?'ok':'bad')));
+        list.append(line);
+      }
+      hint.textContent=rules.find(r=>r[0]===mode)[3];
+      next.disabled=passed!==results.length;
+      nav();
+    }
+    rules.forEach(([id,label,code])=>{
+      const button=btn(label,()=>{if(mode!==id)changes++;mode=id;update();});
+      button.append(tag('code',code));
+      group.append(button);
+    });
+    update();
+  }
+  function advice(s){
+    if(s.confidentMisses)return t('Before making a confident statement, identify the record that would change your mind.','下次下定论前，先想一想哪条记录能改变你的判断。');
+    if(s.accurate>s.supported)return t('Your conclusions ran ahead of your citations. Name the version, then point to the result.','有些答案正确，但证据还不够。先核实版本，再指向具体结果。');
+    if(s.transfers<3)return t('Practise on one unfamiliar log. Match the version, file, title and attempt before deciding.','换一份陌生的日志练习，依次核对版本、文件、名称和尝试次数。');
+    if(s.precise<5)return t('Remove one record from each answer. Would the claim still stand?','试着从每个答案中去掉一条记录，判断原结论是否仍然成立。');
+    return t('Explain how the first case differs from an incomplete log. What makes absence informative?','向同伴解释第一题和日志不全的区别。怎样的缺失才足以支持结论？');
+  }
+  function totals(s){
+    return [[s.supported+' / 5',t('Claims supported','结论有据')],[s.accurate+' / 5',t('Correct answers','判断正确')],[s.transfers+' / 3',t('New cases supported','新情境有据')]];
+  }
+  function details(s){
+    return t('All key records plus a correct conclusion earn support. Extra records affect precision only. Exact sets — ','判断正确且引用齐全计入「结论有据」。多余引用仅影响精确度。证据恰好 ')+s.precise+'/5'+t('. Unsupported claims at 95% confidence — ','。把握 95% 却缺乏支持 ')+s.confidentMisses+t('.',' 次。');
+  }
+  function reviewLine(c,i){
+    const a=answers[i];
+    return t('You chose “','你的判断为“')+local(c.opts[a.verdict])+t('” with ','”，把握 ')+a.confidence+'% · '+t('cited ','引用 ')+ids(a.citations)+' · '+t('needed ','需要 ')+ids(c.need);
+  }
+  function renderReport(){
+    const s=summary(cases,answers);
+    const root=$('report');
+    root.replaceChildren(intro(t('Your report · first attempts','我的报告 · 首次作答'),t('What can you defend?','哪些判断有证据支持？'),advice(s)));
+    const grid=tag('div',undefined,'summaryGrid');
+    totals(s).forEach(([n,label])=>{
+      const el=tag('div',undefined,'summaryBox');
+      el.append(tag('strong',n),tag('b',label));
+      grid.append(el);
+    });
+    root.append(grid,tag('p',details(s),'note'));
+    cases.forEach((c,i)=>{
+      const result=score(c,answers[i]),el=tag('div',undefined,'reportItem');
+      const line=tag('div',undefined,'line');
+      const b=btn(t('Review ','复看 ')+String(i+1).padStart(2,'0')+' · '+local(c.tag),()=>go(i));
+      line.append(b,tag('span',status(result),'verdictFlag'+(result.supported?' good':'')));
+      el.append(line,tag('p',reviewLine(c,i)),tag('p',local(c.principle)+' '+local(c.opts[c.correct])));
+      root.append(el);
+    });
+    const note=tag('div',undefined,'reportItem');
+    note.append(tag('h3',t('Selection rule · 7/7 once achieved','规则练习 · 曾达成 7/7')),tag('p',t('Rule changes tried — ','切换规则次数 ')+changes+t('. The exercise checked seven file paths. A scheduled file still needs an execution record.','。练习只验证了七个文件路径。计划中的文件仍然需要执行记录。')));
+    const exit=tag('div',undefined,'reportItem');
+    exit.append(tag('h3',t('Exit ticket','最后一道口头题')),tag('p',t('A CI bot says “All tests passed” but sends only a screenshot of a green job. In one sentence, explain what you know and ask for the next record.','机器人说“全部测试通过”，却只发来绿色任务截图。用一句话概括你知道的事，再向它索要下一条证据。')));
+    const example=tag('details');
+    example.append(tag('summary',t('Compare with one possible reply','展开参考回答')),tag('p',t('The job succeeded. Can you share the selected file list and the log line for this exact test, run and attempt?','任务报告成功。请提供该次尝试选中的文件清单，以及同一版本、路径和用例名对应的执行结果。')));
+    exit.append(example);
+    const actions=tag('div',undefined,'actions');
+    actions.append(btn(t('Print report','打印报告'),()=>window.print(),'btn'),btn(t('Start a new round','重来一轮'),resetDialog));
+    root.append(note,exit,actions);
+  }
+  function printSheet(){
+    const root=$('print');
+    const s=summary(cases,answers);
+    const finished=repaired && s.n===length;
+    root.replaceChildren(tag('h1',t('Did it run?','测试跑了吗？')));
+    if(finished)root.append(tag('p',totals(s).map(([n,label])=>label+' '+n).join('   ·   ')),tag('p',details(s)),tag('p',advice(s)));
+    else root.append(tag('p',t('For each case, write your conclusion, record letters and confidence (50%, 75% or 95%).','请在每道题后写下结论、证据字母及把握程度（50%、75% 或 95%）。')));
+    cases.forEach((c,i)=>{
+      const section=tag('section');
+      section.append(tag('h3',(i+1)+' · '+local(c.title)),tag('p',local(c.eyebrow)+' · '+c.target));
+      if(finished){
+        section.append(tag('p',reviewLine(c,i)),tag('p',local(c.opts[c.correct])+' '+local(c.why)));
+      }else{
+        section.append(tag('p',local(c.prompt)));
+        c.records.forEach(([label,body,desc],k)=>section.append(tag('p',letter(k)+' · '+local(label)+' — '+body.replaceAll('\n',' / ')+' · '+local(desc))));
+        section.append(tag('p',c.opts.map((o,k)=>(k+1)+'. '+local(o)).join('    ')),tag('p',t('Conclusion ______   Evidence ______   Confidence ______','判断 ______   证据 ______   把握 ______')));
+      }
+      root.append(section,tag('hr'));
+    });
+    if(finished)root.append(tag('p',t('Selection exercise · A rule matched all 7 paths.','选择练习 · 找到满足全部 7 条路径的规则。')));
+  }
+  function openDialog(title,content,controls){
+    $('modalTitle').textContent=title;
+    $('modalText').replaceChildren(...content);
+    $('modalButtons').replaceChildren(...controls);
+    $('modal').showModal();
+  }
+  const close=()=>$('modal').close();
+  const done=()=>btn(t('Got it','知道了'),close,'btn');
+  function resetDialog(){
+    openDialog(t('Start over?','从头开始？'),[tag('p',t('This clears your answers and any work on the rule. To keep a completed report, print it first.','将清除本轮作答和规则进度。要保留已完成的报告，请先打印。'))],[
+      btn(t('Keep working','继续本轮'),close),
+      btn(t('Reset this tab','清空并重来'),()=>{
+        answers=Array(length).fill(null);
+        drafts=cases.map(empty);
+        mode='original';repaired=false;changes=0;close();go(0);
+      },'btn')
+    ]);
+  }
+  function guide(){
+    const p=[
+      t('You are reviewing a change. A developer asks if one specific test ran. The website that ran the checks says the build was successful. Which records would you send back?','你正在评审一份代码。开发者问某个测试有没有运行。执行任务的网站显示构建成功。你会把哪些证据发给对方？'),
+      t('CI runs automated checks on a version of code. A job is one part of that workflow. A test plan lists files the job intends to run. A log records events from the run. A shard is a share of the workload.','CI 是自动运行代码检查的过程。任务是一次工作流的一部分。测试计划列出准备运行的文件，日志记录实际事件。分片是拆分给某组任务的那部分工作。'),
+      t('Choose one or more records, a conclusion and how sure you are. Your first answer is saved for this round. Review the explanation before continuing. The last step lets you change a rule as often as you like.','勾选一条或多条证据，选择结论和把握程度。每轮只记首次提交。读完说明再进入下一题。最后一步可以反复切换规则。'),
+      t('Confidence is for reflection. It never costs you points. You can switch language, review past cases or print a blank worksheet without losing progress. Refreshing the tab resets it.','把握程度用于复盘，不扣分。切换语言、回看已答题目、打印空白练习均保留进度。刷新页面会清空本轮。')
+    ];
+    openDialog(t('Five cases and a repair','五次判断与一次修正'),p.map(x=>tag('p',x)),[done()]);
+  }
+  function teach(){
+    const elements=[];
+    function block(title,body){elements.push(tag('h3',title),tag('p',body));}
+    block(t('Who this is for','适用对象'),t('First-time contributors who have seen a green check. No programming tools or accounts are needed. Allow 10–12 minutes.','见过绿色构建标记的开源新手，无需编程工具或账号。建议用时 10 至 12 分钟。'));
+    block(t('1 min · Predict','1 分钟 · 先猜一次'),t('Ask what a green job tells us about a single test. Have learners write a private prediction before opening the evidence.','先不看材料，请学生写下任务成功能否证明某条测试通过。'));
+    block(t('4 min · Work as reviewers','4 分钟 · 扮演评审人'),t('Use cases 1 and 2 to compare the plan with a named result. Ask partners to remove one cited record and see whether the conclusion holds.','用前两题区分清单和具体结果。让同伴去掉一条引用，再判断原结论是否仍然成立。'));
+    block(t('4 min · Work independently','4 分钟 · 独立判断'),t('Cases 3–5 change the context. Ask for an explanation before the feedback opens. The report counts supported answers here separately.','后三题切换情境。打开反馈前先向同伴解释。报告中把这三题单独统计。'));
+    block(t('2 min · Repair and explain','2 分钟 · 修正规则'),t('Try a broad filter before a narrow one. Identify one false inclusion. Ask why seven correct path decisions still cannot prove a test passed.','先选宽泛的规则，再缩小范围。找出一例误选。请学生解释为什么七条路径都选对，仍然无法证明测试成功。'));
+    block(t('1 min · Exit ticket','1 分钟 · 口头复盘'),t('Listen for a bounded claim and a request for a version-specific execution record. This is a practice report. Replaying cases is not independent evidence of learning.','注意学生是否会限定结论范围并索取特定版本的执行记录。练习报告只用于复盘，重做原题不能证明迁移能力。'));
+    block(t('Provenance','来源'),t('Cases 1 and 2 condense public records from tscircuit/cli. The other cases and all seven file examples are invented. The repair is a teaching model. Open the links below only if you want to leave the offline lesson.','前两题整理自 tscircuit/cli 的公开记录，后三题和七个文件样例均为虚构。规则练习是教学模型。下列链接会在新标签页打开外部网站。'));
+    [
+      ['https://github.com/tscircuit/cli/pull/6113','tscircuit/cli · #6113'],
+      ['https://github.com/darkfulqy/proof-of-run/blob/d495e0a60a42b0908ad978cb9fd7935b2ca8c920/examples/sources.json',t('Run IDs and source links','运行编号与来源索引')],
+      ['https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs','GitHub Actions'],
+      ['https://docs.pytest.org/en/stable/how-to/usage.html','pytest']
+    ].forEach(([href,label])=>{const p=tag('p');p.append(link(href,label));elements.push(p);});
+    const print=btn(repaired?t('Print report','打印报告'):t('Print blank worksheet','打印空白练习'),()=>{close();window.print();});
+    openDialog(t('Teaching with this lab','教师指南'),elements,[done(),print]);
+  }
+  $('check').onclick=submit;
+  $('lang').onclick=()=>{lang=1-lang;draw();};
+  $('restart').onclick=resetDialog;
+  $('guide').onclick=guide;
+  $('teach').onclick=teach;
+  $('dismiss').onclick=close;
+  draw();
+})();
+</script>
+</body></html>
